@@ -81,3 +81,13 @@ lib =
 checkout = github_clone
 remotes = auto_remotes
 fixups =
+
+# Forked to contribute a fix for string optionals keeping their JSON
+# quotes, which shows Bluetooth device names in quotes in bluetuith.
+[$HOME/.GIT/3rd-party/bluetooth-classic]
+checkout = github_clone
+remotes =
+    auto_remotes
+    github_readwrite_remote aspiers
+lib =
+    set_git_origin_user bluetuith-org
