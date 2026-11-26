@@ -137,6 +137,7 @@ routine
 #openvpn-server
 #SUSE
 music
+#astronomy
 secure
 EOF
     ${EDITOR:-vi} ~/.localhost-props
