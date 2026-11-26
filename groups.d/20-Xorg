@@ -334,5 +334,7 @@ fixups =
     # shortcuts have a stable on-PATH command to bind.
     install -m 0755 scripts/trigger.sh ~/bin/sussurro-trigger
     # Pick up the new binary if the daemon is running; leave it alone
-    # otherwise.
-    systemctl --user try-restart sussurro.service
+    # otherwise.  There's no systemd on macOS.
+    if which systemctl >/dev/null 2>&1; then
+        systemctl --user try-restart sussurro.service
+    fi
