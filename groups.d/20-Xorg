@@ -325,7 +325,27 @@ fixups =
     # make build compiles the vendored whisper.cpp/llama.cpp with the CGO
     # flags Vulkan needs; a bare `go build` fails to link.  There is no
     # install target.
-    make build
+    if [ "`uname -s`" = Darwin ]; then
+        # Upstream's scripts pick macOS-style commands such as sed -i ''
+        # by OS, so they break with the GNU tools bootstrap.sh puts first
+        # on $PATH.  Give the recipes the system's tools first, but keep
+        # the current GNU make running them.
+        make_cmd=`command -v make`
+        sussurro_make () {
+            PATH=/usr/bin:/bin:/usr/sbin:/sbin:$PATH "$make_cmd" "$@"
+        }
+    else
+        sussurro_make () { make "$@"; }
+    fi
+    # Since CVE-2026-97034, Go refuses to link if any file under an -L
+    # directory is named *.spec, and go-llama.cpp links with -L over its
+    # whole tree, which includes llama.cpp's RPM packaging specs in
+    # .devops/.  So fetch and build the dependencies first, then leave
+    # .devops/ out of that checkout before the Go build links.
+    sussurro_make deps
+    git -C third_party/go-llama.cpp/llama.cpp \
+        sparse-checkout set --no-cone '/*' '!/.devops/'
+    sussurro_make build
     mkdir -p ~/bin
     # The helper must sit beside the main binary: helperPath() in
     # internal/llm/helper_client.go checks siblings before $PATH.
