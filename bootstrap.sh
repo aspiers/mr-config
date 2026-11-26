@@ -292,6 +292,47 @@ fi
 
 div ############################################################
 
+# Stow won't stow into a directory containing a .stow marker.  Up to
+# 2.4.1 it tested for the marker with -e, which on case-insensitive
+# filesystems (the macOS default) also finds ~/.STOW, so stow refused
+# to stow anything into ~.  Probe for that rather than checking the OS
+# or stow's version.
+stow_handles_dot_STOW () {
+    probe=`mktemp -d "${TMPDIR:-/tmp}/stow-probe.XXXXXX"` || return 1
+    mkdir -p "$probe/.STOW/pkg"
+    touch "$probe/.STOW/.stow" "$probe/.STOW/pkg/file"
+    probe_out=`stow -n -v -d "$probe/.STOW" -t "$probe" pkg 2>&1`
+    rm -rf "$probe"
+    ! echo "$probe_out" | grep -q 'skipping marked Stow directory'
+}
+
+# Until a stow release with that fix is available, build it from git.
+install_stow_from_git () {
+    stow_git=$third_party_git/stow
+    if [ "`uname -s`" = Darwin ]; then
+        for formula in autoconf automake texinfo; do
+            if ! brew list --formula "$formula" >/dev/null 2>&1; then
+                echo "Installing $formula via Homebrew ..."
+                brew install "$formula"
+            fi
+        done
+    fi
+    which autoreconf >/dev/null 2>&1 ||
+        fatal "Need autoreconf (autoconf/automake) to build stow from git"
+
+    if ! [ -d "$stow_git" ]; then
+        # This needs ssh access to GitHub, which a new machine may lack,
+        # so fall back to an anonymous clone with the same remote name.
+        mr -r stow checkout ||
+            git clone -o github https://github.com/aspiers/stow.git "$stow_git"
+    fi
+    ( cd "$stow_git" &&
+          autoreconf -i &&
+          ./configure --prefix="$HOME" &&
+          make install )
+    hash -r
+}
+
 # We need stow installed first, so that the other
 # repos can stow themselves.
 if which stow >&/dev/null; then
@@ -305,6 +346,15 @@ else
         exit 1
     fi
 fi
+
+if ! stow_handles_dot_STOW; then
+    echo "`which stow` mistakes ~/.STOW for a .stow marker on this filesystem."
+    echo "Building stow from git instead ..."
+    install_stow_from_git
+    stow_handles_dot_STOW ||
+        fatal "`which stow` still mistakes ~/.STOW for a .stow marker; aborting."
+fi
+echo "Using `which stow`"
 
 if [ -e $up -a ! -L $up ]; then
     echo "Removing temporary $up"
