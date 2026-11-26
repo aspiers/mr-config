@@ -89,9 +89,11 @@ done
 # what's needed before mr can run belongs here.
 if [ "`uname -s`" = Darwin ]; then
     # mr stanzas and fixups assume GNU userland, so put Homebrew's GNU
-    # tools first on $PATH for this run.
+    # tools first on $PATH for this run.  That includes a current GNU
+    # make: macOS's is 3.81, which e.g. treats # inside $(shell ...) as
+    # a comment.
     which brew >/dev/null 2>&1 || fatal "mr can't bootstrap on macOS without Homebrew"
-    gnu_formulae="coreutils findutils gnu-sed grep"
+    gnu_formulae="coreutils findutils gnu-sed grep make"
     for formula in $gnu_formulae; do
         if ! brew list --formula "$formula" >/dev/null 2>&1; then
             echo "Installing $formula via Homebrew ..."
