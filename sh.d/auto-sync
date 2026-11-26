@@ -17,12 +17,19 @@ auto_sync_enabled () {
     AUTO_SYNC_SVC=auto-sync-$MR_NAME
     AUTO_SYNC_SVC_FILE=$SYSTEMD_USER_DIR/$AUTO_SYNC_SVC.service
 
-    if [ -e "$MR_REPO/.autosync" ]; then
-        return 0
-    else
+    if ! [ -e "$MR_REPO/.autosync" ]; then
         echo "x No .autosync in this repo; auto-sync disabled"
         return 1
     fi
+
+    # The daemon runs as a systemd user service (and watches with
+    # inotifywait), so it can't run on e.g. macOS.
+    if ! which systemctl >/dev/null 2>&1; then
+        warning "! systemctl not found; auto-sync disabled"
+        return 1
+    fi
+
+    return 0
 }
 
 setup_auto_sync_service () {
