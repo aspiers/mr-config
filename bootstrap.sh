@@ -220,6 +220,19 @@ div ############################################################
 
 echo "Setting up ~/bin ..."
 # Various .cfg-post.d rely on ~/bin being there.
+#
+# It must be a real directory: if a package such as desktop-config was
+# stowed before bootstrapping, ~/bin may be a folded symlink into that
+# package, and then everything linked into ~/bin below would land
+# inside its repository, and later stop stow from unfolding ~/bin.
+if [ -L ~/bin ]; then
+    fatal "~/bin is a symlink (to `readlink ~/bin`), probably folded by stow.
+Make it a real directory first, e.g. for desktop-config:
+
+  rm ~/bin && mkdir ~/bin && stow -d ~/.STOW -t ~ desktop-config
+
+removing anything bootstrap.sh previously linked into that package's bin/."
+fi
 if ! [ -d ~/bin ]; then
     mkdir ~/bin
 fi
