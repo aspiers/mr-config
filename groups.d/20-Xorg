@@ -83,6 +83,7 @@ stowable = true
 
 [$HOME/.GIT/adamspiers.org/watchlogs]
 lib = set_description "watchlogs log watcher plus DHCP and MAC address helpers"
+skip = on_darwin
 checkout = git_clone_my_repo
 remotes = auto_remotes
 stowable = true
