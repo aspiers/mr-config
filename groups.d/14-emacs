@@ -52,6 +52,12 @@ fixups =
         "$HOME/.config/mr/scripts/register-macos-fonts" ~/Library/Fonts/*
         # vterm compiles its module with cmake on first load.
         brew list --formula cmake >/dev/null 2>&1 || brew install cmake
+        # Free Ctrl-Space for Emacs's set-mark-command by disabling
+        # "Select the previous input source" (symbolic hotkey 60).  It
+        # takes effect at next login, or when that shortcut is toggled
+        # in System Settings; activateSettings -u didn't apply it live.
+        defaults write com.apple.symbolichotkeys AppleSymbolicHotKeys \
+            -dict-add 60 '{ enabled = 0; value = { parameters = (32, 49, 262144); type = standard; }; }'
     fi
 
 [$HOME/.emacs.d/straight/repos/org]
