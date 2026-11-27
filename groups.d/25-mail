@@ -79,18 +79,25 @@ fixups =
     mr_restow_regardless
 
 [$HOME/.GIT/3rd-party/mutt-ics]
-skip = default_skipper || missing_exe virtualenv
+skip = default_skipper || missing_exe uv
 checkout = github_clone
 remotes = auto_remotes
 lib =
     set_git_origin_user dmedvinsky
+# show-ics is a uv script: its inline metadata, taken from
+# requirements.txt, lets uv build and cache the environment itself.
 fixups =
-    virtualenv .env
-    .env/bin/pip install -r requirements.txt
-    cat > ~/bin/show-ics <<EOF
-    #!/bin/sh
-    $MR_REPO/.env/bin/python $MR_REPO/src/main.py "\$@"
-    EOF
+    {
+        echo '#!/usr/bin/env -S uv run --script'
+        echo '# /// script'
+        echo '# dependencies = ['
+        grep -Ev '^[[:space:]]*(#|$)' requirements.txt | sed 's/.*/#     "&",/'
+        echo '# ]'
+        echo '# ///'
+        echo 'import runpy, sys'
+        echo "sys.argv[0] = '$MR_REPO/src/main.py'"
+        echo 'runpy.run_path(sys.argv[0], run_name="__main__")'
+    } > ~/bin/show-ics
     chmod u+x ~/bin/show-ics
 
 [$HOME/software/web/MoonMail]
