@@ -52,9 +52,14 @@ mr_update_stow_fixups () {
         if ! mr -r "$pkg" up; then
             echo "It's probably safe to ignore fixup failures above; about to stow and retry fixups ..."
         fi
-        mr -i -r "$pkg" stow
         # fixups should now work after stowing
-        mr -i -r "$pkg" fix
+        if [ -n "$keep_going" ]; then
+            mr -i -r "$pkg" stow && mr -i -r "$pkg" fix ||
+                failed="$failed $pkg"
+        else
+            mr -i -r "$pkg" stow
+            mr -i -r "$pkg" fix
+        fi
         echo
     done
 }
@@ -463,6 +468,12 @@ mr_update_stow_fixups_sec moosehall+ssh.sec
 
 div ############################################################
 
+# Everything above is needed for the rest to work.  From here on, a
+# failed package is recorded and reported at the end, rather than
+# stopping the clone of every repository after it.
+keep_going=1
+failed=
+
 echo "Installing 05-basic ..."
 mr_update_stow_fixups desktop-config screenrc git-annex.static
 
@@ -486,19 +497,24 @@ mr_update_stow_fixups_sec weechat-config
 div ############################################################
 
 echo "Installing important stuff from 20-Xorg ..."
-mr_update_stow_fixups fonts solarized rxvt graphics audio watchlogs xkb
+mr_update_stow_fixups fonts solarized graphics audio watchlogs xkb
 
 div ############################################################
 
 echo "Running mr up for everything else ..."
-# Ignore errors like for mr_update_stow_fixups
-mr -s up
+# mr carries on past a failing repository but still exits non-zero.
+mr -s up || failed="$failed (mr up)"
 
 echo "Running mr stow for everything else ..."
-mr -s -i stow
+mr -s -i stow || failed="$failed (mr stow)"
 
 echo "Running mr fix for everything else ..."
-mr -s -i fix
+mr -s -i fix || failed="$failed (mr fix)"
+
+if [ -n "$failed" ]; then
+    echo
+    echo "Failed:$failed"
+fi
 
 cat <<EOF
 
