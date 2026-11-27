@@ -1,0 +1,32 @@
+#!/usr/bin/osascript -l JavaScript
+//
+// Usage: register-macos-fonts FONT-FILE...
+//
+// Registers font files with Core Text for the current user, as Font
+// Book's Install does.  macOS doesn't always activate fonts that
+// Homebrew casks move into ~/Library/Fonts, so apps such as Emacs fall
+// back to other fonts.  Files already registered are left alone.
+
+ObjC.import('CoreText');
+
+const kCTFontManagerScopeNone = 0;
+const kCTFontManagerScopeUser = 2;
+
+function run(argv) {
+    const failed = [];
+    for (const path of argv) {
+        const url = $.NSURL.fileURLWithPath($(path));
+        if ($.CTFontManagerGetScopeForURL(url) !== kCTFontManagerScopeNone) {
+            continue;
+        }
+        const err = Ref();
+        if ($.CTFontManagerRegisterFontsForURL(url, kCTFontManagerScopeUser, err)) {
+            console.log(`Registered ${path}`);
+        } else {
+            failed.push(path);
+        }
+    }
+    if (failed.length) {
+        throw new Error(`Failed to register: ${failed.join(', ')}`);
+    }
+}

@@ -39,11 +39,19 @@ checkout = git_clone_my_repo
 remotes = auto_remotes
 stowable = true
 fixups =
-    # The config's faces name these fonts; without them macOS falls back
-    # to Helvetica.  These are Homebrew casks, so macOS only.
+    # Skip installed packages so mr fix doesn't upgrade them.
     if on_darwin; then
-        brew install --cask font-hack-nerd-font font-fira-code font-hack \
-            font-source-code-pro font-dejavu
+        # The config's faces name these fonts; without them macOS falls
+        # back to Helvetica.
+        for cask in font-hack-nerd-font font-fira-code font-hack \
+                    font-source-code-pro font-dejavu; do
+            brew list --cask "$cask" >/dev/null 2>&1 ||
+                brew install --cask "$cask"
+        done
+        # macOS doesn't always activate fonts the casks put here.
+        "$HOME/.config/mr/scripts/register-macos-fonts" ~/Library/Fonts/*
+        # vterm compiles its module with cmake on first load.
+        brew list --formula cmake >/dev/null 2>&1 || brew install cmake
     fi
 
 [$HOME/.emacs.d/straight/repos/org]
