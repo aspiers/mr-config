@@ -40,6 +40,7 @@
 #     ensure_symlink_exists $KALEIDOSCOPE_AVR_LIBRARIES/$MR_NAME $MR_REPO
 
 [$HOME/.GIT/3rd-party/Kaleidoscope]
+skip = lazy
 lib =
     set_git_origin_user keyboardio
 checkout = github_clone
@@ -52,12 +53,14 @@ fixups =
     # ensure_symlink_exists $KALEIDOSCOPE_AVR_LIBRARIES/$MR_NAME $MR_REPO
 
 [$HOME/.GIT/3rd-party/Model01-Legends]
+skip = lazy
 lib =
     set_git_origin_user keyboardio
 checkout = github_clone
 remotes = auto_remotes
 
 [$HOME/.GIT/3rd-party/Kaleidoscope.wiki]
+skip = lazy
 lib =
     set_git_rw_origin_user keyboardio
 checkout = github_clone_rw_origin
@@ -70,6 +73,7 @@ checkout = github_clone
 remotes = auto_remotes
 
 [$HOME/.GIT/3rd-party/Adv360-Pro-ZMK]
+skip = lazy
 lib =
     set_git_origin_user KinesisCorporation
 checkout = github_clone
@@ -86,6 +90,7 @@ fixups =
 # Forked to contribute a fix for string optionals keeping their JSON
 # quotes, which shows Bluetooth device names in quotes in bluetuith.
 [$HOME/.GIT/3rd-party/bluetooth-classic]
+skip = lazy
 checkout = github_clone
 remotes =
     auto_remotes

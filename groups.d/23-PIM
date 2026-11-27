@@ -50,7 +50,7 @@ lib =
     set_git_origin_user bitwarden
     set_git_clone_name browser
 checkout = github_clone
-skip = default_skipper
+skip = lazy || default_skipper
 remotes = auto_remotes
 #stowable = true
 
@@ -58,7 +58,7 @@ remotes = auto_remotes
 lib =
     set_git_origin_user calendso
 checkout = github_clone
-skip = default_skipper
+skip = lazy || default_skipper
 remotes = auto_remotes
 #stowable = true
 
