@@ -38,6 +38,13 @@ skip = default_skipper || missing_exe emacs
 checkout = git_clone_my_repo
 remotes = auto_remotes
 stowable = true
+fixups =
+    # The config's faces name these fonts; without them macOS falls back
+    # to Helvetica.  These are Homebrew casks, so macOS only.
+    if on_darwin; then
+        brew install --cask font-hack-nerd-font font-fira-code font-hack \
+            font-source-code-pro font-dejavu
+    fi
 
 [$HOME/.emacs.d/straight/repos/org]
 name = org-mode
