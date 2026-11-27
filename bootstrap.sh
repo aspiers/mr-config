@@ -94,8 +94,10 @@ if [ "`uname -s`" = Darwin ]; then
     # a comment.
     which brew >/dev/null 2>&1 || fatal "mr can't bootstrap on macOS without Homebrew"
     gnu_formulae="coreutils findutils gawk gnu-sed grep make"
-    # Not GNU, but .zshrc and desktop-config's scripts use it.
-    other_formulae="fzf"
+    # Not put first on $PATH: fzf isn't GNU, but .zshrc and
+    # desktop-config's scripts use it; gcc has no gnubin, only
+    # versioned names such as gcc-16.
+    other_formulae="fzf gcc"
     for formula in $gnu_formulae $other_formulae; do
         if ! brew list --formula "$formula" >/dev/null 2>&1; then
             echo "Installing $formula via Homebrew ..."
