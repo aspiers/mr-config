@@ -343,7 +343,9 @@ fixups =
     # directory is named *.spec, and go-llama.cpp links with -L over its
     # whole tree, which includes llama.cpp's RPM packaging specs in
     # .devops/.  So fetch and build the dependencies first, then leave
-    # .devops/ out of that checkout before the Go build links.
+    # .devops/ out of that checkout before the Go build links.  Keep
+    # this until sussurro's own fix (Makefile deletes the specs after
+    # cloning) is merged upstream: checkouts on plain stable lack it.
     sussurro_make deps
     git -C third_party/go-llama.cpp/llama.cpp \
         sparse-checkout set --no-cone '/*' '!/.devops/'
