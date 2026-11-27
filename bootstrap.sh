@@ -93,7 +93,7 @@ if [ "`uname -s`" = Darwin ]; then
     # make: macOS's is 3.81, which e.g. treats # inside $(shell ...) as
     # a comment.
     which brew >/dev/null 2>&1 || fatal "mr can't bootstrap on macOS without Homebrew"
-    gnu_formulae="coreutils findutils gnu-sed grep make"
+    gnu_formulae="coreutils findutils gawk gnu-sed grep make"
     for formula in $gnu_formulae; do
         if ! brew list --formula "$formula" >/dev/null 2>&1; then
             echo "Installing $formula via Homebrew ..."
