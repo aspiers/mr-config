@@ -2,7 +2,9 @@
 
 [$HOME/.GIT/adamspiers.org/desktop-config]
 lib = set_description "Xorg desktop config and helper scripts"
-skip = default_skipper || missing_exe X
+# Also holds macOS desktop config (neru, fievel, sussurro), and macOS
+# has no X.
+skip = default_skipper || { missing_exe X && ! on_darwin; }
 checkout = git_clone_my_repo
 remotes = auto_remotes
 stowable = true
