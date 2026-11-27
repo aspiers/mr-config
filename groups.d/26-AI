@@ -508,7 +508,9 @@ fixups =
     npm install
     npm run build
 
+# Installer for an Ubuntu server.
 [$HOME/.GIT/3rd-party/agentic_coding_flywheel_setup]
+skip = ! on_linux
 checkout = github_clone
 remotes = auto_remotes
 lib =
@@ -579,6 +581,7 @@ fixups =
         "../../../${MR_REPO#$HOME/}/plugin/dcg-guard.js"
 
 [$HOME/.GIT/3rd-party/codex-desktop-linux]
+skip = ! on_linux
 checkout = github_clone
 remotes = auto_remotes
 lib =
@@ -590,6 +593,7 @@ fixups =
     make bootstrap-native
 
 [$HOME/.GIT/3rd-party/claude-cowork-linux]
+skip = ! on_linux
 checkout = github_clone
 remotes =
     auto_remotes
