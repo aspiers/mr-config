@@ -83,7 +83,7 @@ for prog in curl git make zsh; do
     fi
 done
 
-for prog in ruby virtualenv; do
+for prog in ruby uv; do
     if ! which "$prog" >/dev/null 2>&1; then
         warn "Some mr repos need $prog"
     fi
