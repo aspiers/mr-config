@@ -1,0 +1,23 @@
+# -*- mode: sh -*-
+
+# Usage: use_node VERSION
+#
+# Put node VERSION first on $PATH for the rest of a stanza, through
+# whichever version manager this machine has: mise (macOS), else nvm
+# (Linux), else whatever node is already on $PATH.
+use_node () {
+    if [ $# != 1 ]; then
+        echo >&2 "BUG: use_node called with parameters: $*"
+        exit 1
+    fi
+    if command -v mise >/dev/null 2>&1; then
+        mise install --quiet "node@$1" || return 1
+        PATH="`mise where "node@$1"`/bin:$PATH"
+        export PATH
+    elif [ -e ~/.nvm/nvm.sh ]; then
+        . ~/.nvm/nvm.sh
+        nvm use "$1"
+    else
+        echo >&2 "Neither mise nor nvm found; using `command -v node`"
+    fi
+}
