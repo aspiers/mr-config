@@ -87,7 +87,10 @@ stowable = true
 # accidentally put new files in there and they unintentionally go
 # in a package directory).
 [$HOME/.GIT/adamspiers.org/ANTIFOLD]
-lib = set_description "Stops GNU Stow folding chosen directories under \$HOME"
+lib =
+    set_description "Stops GNU Stow folding chosen directories under \$HOME"
+    # Folding ANTIFOLD's own dirs would put new files under ~/man etc. into this repo
+    MR_STOW_OPTIONS=--no-folding
 checkout = git_clone_my_repo
 remotes = auto_remotes
 stowable = true
