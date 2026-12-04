@@ -1,0 +1,17 @@
+# -*- mode: sh -*-
+
+# macOS desktop tools.  Give each entry its own `! on_darwin` skip rather
+# than a [DEFAULT]: the groups.d files are concatenated, so a [DEFAULT]
+# here would carry over into the files loaded after this one.
+
+# Focus follows mouse; its settings and login agent live in desktop-config.
+# No fixups: install replaces /Applications/AutoRaise.app, and each rebuild
+# needs Accessibility granted again, so review upstream changes before
+# rebuilding by hand with
+#   make CXXFLAGS=-DEXPERIMENTAL_FOCUS_FIRST && make install
+[$HOME/.GIT/3rd-party/AutoRaise]
+skip = default_skipper || ! on_darwin
+checkout = github_clone_ro_origin
+remotes = auto_remotes
+lib =
+    set_git_origin_user sbmpost
