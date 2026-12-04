@@ -15,3 +15,15 @@ checkout = github_clone_ro_origin
 remotes = auto_remotes
 lib =
     set_git_origin_user sbmpost
+
+# Window borders (borders); its bordersrc and login agent live in
+# desktop-config.  No fixups: it runs from a login agent with private
+# SkyLight APIs, so review upstream changes before rebuilding by hand with
+#   make && install -m 0755 bin/borders ~/.local/bin/
+#   install -m 0644 docs/borders.1 ~/.local/share/man/man1/
+[$HOME/.GIT/3rd-party/JankyBorders]
+skip = default_skipper || ! on_darwin
+checkout = github_clone_ro_origin
+remotes = auto_remotes
+lib =
+    set_git_origin_user FelixKratz
